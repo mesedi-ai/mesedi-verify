@@ -24,6 +24,7 @@ out the version the report states before building.
     mesedi-verify export.json               verify, print a human report
     cat export.json | mesedi-verify         verify from stdin
     mesedi-verify --json export.json        machine-readable
+    mesedi-verify --json --json-format v1 export.json   the original JSON shape
     mesedi-verify --pdf out.pdf export.json also write a PDF report
     mesedi-verify --offline export.json     no network; checks the stored proofs
                                             against Sigstore's key, but not WHEN
@@ -109,10 +110,16 @@ out the version the report states before building.
   and compares it with the one the hour anchored, recomputes every
   report fingerprint, checks the chain forms one unbroken path, and
   verifies every signature, against your own copy of the public key
-  when you give one with `--report-key`. A report Mesedi redacted on
-  arrival to remove a secret is named, not failed. A valid signature
-  shows who sent the reports, not that they are true: whoever holds
-  every key can still invent reports.
+  when you give one with `--report-key`. A run with no signatures
+  fails when you give a key or Mesedi recorded it as signed, and from
+  30 November 2026 each hour's anchor also covers every report's chain
+  record and signature, so deleting signatures no longer goes unseen.
+  Content that differs from what was sent is named as Mesedi's change
+  only where the hour's anchor covers it and matches; otherwise it is
+  not vouched for and the result is INCOMPLETE. No text inside a report
+  is trusted to explain a change. A valid signature shows who sent the
+  reports, not that they are true: whoever holds every key can still
+  invent reports.
 - **One verdict.** The exit code, the JSON (`verdict` and `ok`), the
   text RESULT line and the PDF all read the same result: FAILED if any
   check failed (the record, a checkpoint, the log's growth or a Bitcoin

@@ -206,7 +206,9 @@ type report struct {
 
 func main() {
 	var (
-		asJSON  = flag.Bool("json", false, "machine-readable output")
+		asJSON     = flag.Bool("json", false, "machine-readable output")
+		jsonFormat = flag.String("json-format", "v2",
+			"shape of --json output: v2 (lower-case names, seconds, json_format field) or v1 (the original shape)")
 		offline = flag.Bool("offline", false,
 			"do not contact the transparency log (proves substantially less)")
 		rekorURL = flag.String("rekor", DefaultRekorURL, "transparency log base URL")
@@ -255,6 +257,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "mesedi-verify: --late-after and --max-late cannot be negative")
 		os.Exit(2)
 	}
+	if *jsonFormat != "v1" && *jsonFormat != "v2" {
+		fmt.Fprintf(os.Stderr, "mesedi-verify: --json-format must be v1 or v2, not %q\n", *jsonFormat)
+		os.Exit(2)
+	}
 
 	version := resolveVersion()
 	if *showVersion {
@@ -299,7 +305,11 @@ func main() {
 	}
 
 	if *asJSON {
-		out, _ := json.MarshalIndent(rep, "", "  ")
+		out, err := reportJSON(rep, *jsonFormat)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "mesedi-verify:", err)
+			os.Exit(2)
+		}
 		fmt.Fprintln(os.Stdout, string(out))
 	} else {
 		printReport(os.Stdout, rep)

@@ -65,48 +65,52 @@ const (
 
 // LogEntryCheck is the outcome of resolving one checkpoint.
 type LogEntryCheck struct {
-	Seq      uint64
-	LogIndex string
-	Status   string
+	// The json names are pinned to the Go field names: they are the
+	// original --json shape, still printed with --json-format v1. The
+	// default shape, v2, is built in json_output.go.
+
+	Seq      uint64 `json:"Seq"`
+	LogIndex string `json:"LogIndex"`
+	Status   string `json:"Status"`
 
 	// Signer says who signed the log entry: the fingerprint of a trusted
 	// key for an anchor Mesedi made itself, or why it was not checked.
 	// Filled by checkSigners after the entry is resolved.
-	Signer string
-	Detail string
+	Signer string `json:"Signer"`
+	Detail string `json:"Detail"`
 
 	// Integrated is when the log says it incorporated the entry. Zero
 	// unless the entry was actually retrieved.
-	Integrated time.Time
+	Integrated time.Time `json:"Integrated"`
 
 	// LateBy is how long after its hour ended the log recorded the entry,
 	// when that exceeds the "late" point (--late-after). Zero when on time
 	// or when no time was available.
-	LateBy time.Duration
+	LateBy time.Duration `json:"LateBy"`
 
 	// PublishedAfter is how long after its hour ended the log recorded the
 	// entry, whenever the time was checked; TooLate is true when that is
 	// more than --max-late allows.
-	PublishedAfter time.Duration
-	TooLate        bool
+	PublishedAfter time.Duration `json:"PublishedAfter"`
+	TooLate        bool          `json:"TooLate"`
 
 	// TimeChecked is true when the log's recorded time was compared with
 	// the hour the checkpoint covers. A stored inclusion proof carries no
 	// time, so an offline run never sets it, and an online run sets it
 	// only when the log answered with a time.
-	TimeChecked bool
+	TimeChecked bool `json:"TimeChecked"`
 
 	// Method names which check produced Status. Empty when the entry was
 	// settled before either ran, a mock ledger, say, or a missing
 	// preimage.
-	Method string
+	Method string `json:"Method"`
 
 	// ProofNote records that an anchor proof was present but could not be
 	// used, and why. Kept separate from Detail because the outcome
 	// belongs to whichever check did decide; this says what was offered
 	// and declined. Without it an unusable proof vanishes from the
 	// report, which reads exactly like none having been offered.
-	ProofNote string
+	ProofNote string `json:"ProofNote"`
 }
 
 // How a checkpoint's anchor was checked. The two are not equally strong

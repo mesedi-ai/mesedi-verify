@@ -114,6 +114,10 @@ out the version the report states before building.
   fails when you give a key or Mesedi recorded it as signed, and from
   30 November 2026 each hour's anchor also covers every report's chain
   record and signature, so deleting signatures no longer goes unseen.
+  For an hour anchored before then, or a run not in the hourly file,
+  an unsigned run read without `--report-key` is listed as unverified,
+  with the sentence saying that a key is what settles whether it was
+  ever signed (evidence module v0.7.0).
   Content that differs from what was sent is named as Mesedi's change
   only where the hour's anchor covers it and matches; otherwise it is
   not vouched for and the result is INCOMPLETE. No text inside a report
